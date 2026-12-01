@@ -91,7 +91,8 @@ public class SetHomeOfficeStatutoryTimeframeStatusController {
                 throw e;
             }
         } else {
-            log.info("Home Office statutory timeframe status validation is disabled. No action taken.");
+            log.info("Home Office statutory timeframe status validation is disabled. No action taken on {}.",
+                hoStatutoryTimeframeDto.getHmctsReferenceNumber());
             return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
         }
     }
