@@ -87,7 +87,8 @@ public class SetHomeOfficeStatutoryTimeframeStatusController {
                 ccdDataService.setHomeOfficeStatutoryTimeframeStatus(hoStatutoryTimeframeDto);
                 return ResponseEntity.status(HttpStatus.CREATED).body(hoStatutoryTimeframeDto);
             } catch (Exception e) {
-                log.error("HTTP POST to /home-office-statutory-timeframe-status endpoint was unsuccessful.", e);
+                log.error("HTTP POST to /home-office-statutory-timeframe-status endpoint was unsuccessful for {}.",
+                    hoStatutoryTimeframeDto.getHmctsReferenceNumber(), e);
                 throw e;
             }
         } else {
