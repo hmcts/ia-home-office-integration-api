@@ -65,7 +65,7 @@ class SetHomeOfficeStatutoryTimeframeStatusControllerTest {
     }
 
     @Test
-    void should_return_success_response_when_update_home_office_statutory_timeframe_status() throws Exception {
+    void should_return_success_response_when_update_home_office_statutory_timeframe_status() {
         // Given
         String s2sAuthToken = "test-token";
 
@@ -107,7 +107,6 @@ class SetHomeOfficeStatutoryTimeframeStatusControllerTest {
         assertEquals(dto, response.getBody());
     }
 
-
     @Test
     void should_log_and_throw_if_event_submission_throws() {
         Logger responseLogger = (Logger) LoggerFactory.getLogger(SetHomeOfficeStatutoryTimeframeStatusController.class);
@@ -117,6 +116,7 @@ class SetHomeOfficeStatutoryTimeframeStatusControllerTest {
 
         when(ccdDataService.setHomeOfficeStatutoryTimeframeStatus(hoStatutoryTimeframeDto))
             .thenThrow(new NullPointerException("some exception error message"));
+        when(hoStatutoryTimeframeDto.getHmctsReferenceNumber()).thenReturn("PA/12345/2026");
         RuntimeException runtimeException = assertThrows(NullPointerException.class, () ->
             controller.updateHomeOfficeStatutoryTimeframeStatus("Bearer test-token", hoStatutoryTimeframeDto));
         assertEquals("some exception error message", runtimeException.getMessage());
@@ -124,17 +124,22 @@ class SetHomeOfficeStatutoryTimeframeStatusControllerTest {
         List<ILoggingEvent> logEvents = listAppender.list;
         assertEquals(1, logEvents.size());
         ILoggingEvent loggingEvent = logEvents.getFirst();
-        assertEquals("HTTP POST to /home-office-statutory-timeframe-status endpoint was unsuccessful.",
+        assertEquals("HTTP POST to /home-office-statutory-timeframe-status endpoint was unsuccessful for PA/12345/2026.",
             loggingEvent.getFormattedMessage());
         assertEquals(Level.ERROR, loggingEvent.getLevel());
     }
 
     @Test
     void should_return_no_content_when_home_office_validation_is_disabled() {
+        Logger responseLogger = (Logger) LoggerFactory.getLogger(SetHomeOfficeStatutoryTimeframeStatusController.class);
+        ListAppender<ILoggingEvent> listAppender = new ListAppender<>();
+        listAppender.start();
+        responseLogger.addAppender(listAppender);
+
         // Given
         controller =
             new SetHomeOfficeStatutoryTimeframeStatusController(ccdDataService, false);
-
+        when(hoStatutoryTimeframeDto.getHmctsReferenceNumber()).thenReturn("PA/12345/2026");
         // When
         ResponseEntity<HomeOfficeStatutoryTimeframeDto> response =
             controller.updateHomeOfficeStatutoryTimeframeStatus("Bearer test-token", hoStatutoryTimeframeDto);
@@ -142,5 +147,11 @@ class SetHomeOfficeStatutoryTimeframeStatusControllerTest {
         // Then
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         assertThat(response.getBody()).isNull();
+        List<ILoggingEvent> logEvents = listAppender.list;
+        assertEquals(1, logEvents.size());
+        ILoggingEvent loggingEvent = logEvents.getFirst();
+        assertEquals("Home Office statutory timeframe status validation is disabled. No action taken on PA/12345/2026.",
+            loggingEvent.getFormattedMessage());
+        assertEquals(Level.INFO, loggingEvent.getLevel());
     }
 }

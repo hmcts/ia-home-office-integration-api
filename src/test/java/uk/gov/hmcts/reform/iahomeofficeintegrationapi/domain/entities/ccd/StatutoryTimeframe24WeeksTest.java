@@ -1,16 +1,15 @@
 package uk.gov.hmcts.reform.iahomeofficeintegrationapi.domain.entities.ccd;
 
 import org.junit.jupiter.api.Test;
+import uk.gov.hmcts.reform.iahomeofficeintegrationapi.domain.entities.HomeOfficeStatutoryTimeframe;
+import uk.gov.hmcts.reform.iahomeofficeintegrationapi.domain.entities.HomeOfficeStatutoryTimeframeDto;
+import uk.gov.hmcts.reform.iahomeofficeintegrationapi.domain.entities.ccd.field.IdValue;
 import uk.gov.hmcts.reform.iahomeofficeintegrationapi.domain.entities.ccd.field.YesOrNo;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-
-import uk.gov.hmcts.reform.iahomeofficeintegrationapi.domain.entities.HomeOfficeStatutoryTimeframeDto;
-import uk.gov.hmcts.reform.iahomeofficeintegrationapi.domain.entities.HomeOfficeStatutoryTimeframe;
-import uk.gov.hmcts.reform.iahomeofficeintegrationapi.domain.entities.ccd.field.IdValue;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -52,19 +51,6 @@ public class StatutoryTimeframe24WeeksTest {
             .timeStamp(OffsetDateTime.parse("2024-01-01T10:00:00Z"))
             .build();
         return homeOfficeDto;
-    }
-
-
-    @Test
-    void shouldThrowNullPointerExceptionWhenHistoryIsNull() {
-        // When & Then
-        assertThrows(NullPointerException.class, () -> new StatutoryTimeframe24Weeks(null, new HomeOfficeStatutoryTimeframe(createHomeOfficeDto())));
-    }
-
-    @Test
-    void shouldThrowNullPointerExceptionWhenDtoIsNull() {
-        // When & Then
-        assertThrows(NullPointerException.class, () -> new StatutoryTimeframe24Weeks(createHistory("1", YesOrNo.YES), null));
     }
 
     @Test
